@@ -14,7 +14,6 @@
 # You can create any custom variable you would like, and they will be accessible
 # in the templates via {{ site.myvariable }}.
 title: Zsolti's random stuffs
-email: elter.zsolt@gmail.com
 description: > # this means to ignore newlines until "baseurl:"
   Collection of some scripts and thoughts.
 baseurl: "" # the subpath of your site, e.g. /blog
@@ -31,3 +30,5 @@ gems:
 exclude:
   - Gemfile
   - Gemfile.lock
+include:
+  - __init__.py
