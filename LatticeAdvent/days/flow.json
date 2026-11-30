@@ -1,0 +1,163 @@
+{
+  "note": "The calculation chain shown in each day's Recap tab. Left: processing evaluated data into a multigroup library; right: the lattice calculation that uses it. 'days' maps each step to the days that build it; 'feeds' draws an arrow to another step.",
+  "columns": [
+    {
+      "title": "Evaluated data → library",
+      "nodes": [
+        {
+          "id": "eval",
+          "label": "Evaluation: the data file",
+          "days": []
+        },
+        {
+          "id": "reconstruct",
+          "label": "Pointwise σ(E) from resonances",
+          "days": [
+            2
+          ]
+        },
+        {
+          "id": "broaden",
+          "label": "Doppler broadening σ(E, T)",
+          "days": [
+            3
+          ]
+        },
+        {
+          "id": "fission",
+          "label": "Fission spectrum χ, ν(E)",
+          "days": [
+            6
+          ]
+        },
+        {
+          "id": "slowdown",
+          "label": "Slowing-down matrices",
+          "days": [
+            7
+          ]
+        },
+        {
+          "id": "thermal",
+          "label": "Thermal scattering: free gas, bound H",
+          "days": [
+            8,
+            9,
+            10,
+            11
+          ]
+        },
+        {
+          "id": "group",
+          "label": "Group averages (infinite dilution)",
+          "days": [
+            4
+          ]
+        },
+        {
+          "id": "bondarenko",
+          "label": "Bondarenko tables σ_g(T, σ₀)",
+          "days": [
+            5
+          ]
+        },
+        {
+          "id": "lambda",
+          "label": "Intermediate resonance λ",
+          "days": [
+            12
+          ]
+        },
+        {
+          "id": "urr",
+          "label": "Unresolved resonances: probability tables",
+          "days": [
+            13
+          ]
+        },
+        {
+          "id": "library",
+          "label": "Multigroup library",
+          "days": [
+            18
+          ],
+          "feeds": [
+            "shield",
+            "transport"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Lattice calculation",
+      "nodes": [
+        {
+          "id": "materials",
+          "label": "Materials, four-factor estimate",
+          "days": [
+            1
+          ]
+        },
+        {
+          "id": "geometry",
+          "label": "Escape probability, Carlvik",
+          "days": [
+            14,
+            15
+          ]
+        },
+        {
+          "id": "dancoff",
+          "label": "Lattice shadowing: Dancoff",
+          "days": [
+            16
+          ]
+        },
+        {
+          "id": "shield",
+          "label": "Self-shielding: Stamm'ler equivalence",
+          "days": [
+            17
+          ]
+        },
+        {
+          "id": "transport",
+          "label": "Transport: CP, interface currents",
+          "days": [
+            19,
+            20,
+            22
+          ]
+        },
+        {
+          "id": "keff",
+          "label": "Eigenvalue k∞",
+          "days": [
+            20
+          ]
+        },
+        {
+          "id": "homog",
+          "label": "Homogenisation, few groups",
+          "days": [
+            21
+          ]
+        },
+        {
+          "id": "leakage",
+          "label": "Leakage: B1",
+          "days": [
+            23
+          ]
+        },
+        {
+          "id": "verify",
+          "label": "Check against Monte Carlo (OpenMC)",
+          "days": [
+            24
+          ]
+        }
+      ]
+    }
+  ]
+}

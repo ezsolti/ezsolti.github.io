@@ -1,0 +1,4 @@
+{
+  "note": "Release switch. Calendar days 1..open_through are published; every later calendar day (up to 24) shows days/later.md instead of its content, and its door on the tree opens that page. Change open_through (e.g. 8, 12 or 13), then run python tools/build.py.",
+  "open_through": 13
+}

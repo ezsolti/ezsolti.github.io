@@ -1,0 +1,133 @@
+[
+  {
+    "day": 1,
+    "title": "A reactor in 15 minutes",
+    "ready": true
+  },
+  {
+    "day": 2,
+    "title": "Resonances",
+    "ready": true
+  },
+  {
+    "day": 3,
+    "title": "Doppler",
+    "ready": true
+  },
+  {
+    "day": 4,
+    "title": "Group averages",
+    "ready": true
+  },
+  {
+    "day": 5,
+    "title": "Bondarenko",
+    "ready": true
+  },
+  {
+    "day": 6,
+    "title": "Fission source",
+    "ready": true
+  },
+  {
+    "day": 7,
+    "title": "Elastic slowing down",
+    "ready": true
+  },
+  {
+    "day": 8,
+    "title": "Free-gas hydrogen",
+    "ready": true
+  },
+  {
+    "day": 9,
+    "title": "Wigner–Wilkins",
+    "ready": true
+  },
+  {
+    "day": 10,
+    "title": "Bound hydrogen: Nelkin",
+    "ready": true
+  },
+  {
+    "day": 11,
+    "title": "Bound hydrogen: Cadilhac",
+    "ready": true
+  },
+  {
+    "day": 12,
+    "title": "Beyond NR",
+    "ready": true
+  },
+  {
+    "day": 13,
+    "title": "Unresolved resonances",
+    "ready": true
+  },
+  {
+    "day": 14,
+    "title": "Escape probability",
+    "ready": true
+  },
+  {
+    "day": 15,
+    "title": "Carlvik two-term",
+    "ready": true
+  },
+  {
+    "day": 16,
+    "title": "Dancoff",
+    "ready": true
+  },
+  {
+    "day": 17,
+    "title": "Stamm'ler equivalence",
+    "ready": true
+  },
+  {
+    "day": 18,
+    "title": "The cell library",
+    "ready": true
+  },
+  {
+    "day": 19,
+    "title": "Collision probabilities",
+    "ready": true
+  },
+  {
+    "day": 20,
+    "title": "Closing the cell",
+    "ready": true
+  },
+  {
+    "day": 21,
+    "title": "What the cell says",
+    "ready": true
+  },
+  {
+    "day": 22,
+    "title": "A real lattice",
+    "ready": true
+  },
+  {
+    "day": 23,
+    "title": "Leakage",
+    "ready": true
+  },
+  {
+    "day": 24,
+    "title": "Checking against OpenMC",
+    "ready": true,
+    "nocode": true
+  },
+  {
+    "day": 25,
+    "title": "The core"
+  },
+  {
+    "day": 26,
+    "label": "Bonus",
+    "title": "Moment tables (Ribon)",
+    "ready": true
+  }
+]
