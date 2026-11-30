@@ -1,0 +1,10 @@
+{
+ "pitch":      {"value": 1.26,     "unit": "cm",    "what": "lattice pitch (centre-to-centre distance of pins)"},
+ "r_fuel":     {"value": 0.4096,   "unit": "cm",    "what": "fuel pellet radius (no gap, no cladding: water starts here)"},
+ "lattice":    {"value": "square", "unit": "",      "what": "\"square\" or \"hex\""},
+ "enrichment": {"value": 0.031,    "unit": "",      "what": "U-235 weight fraction of the uranium"},
+ "rho_fuel":   {"value": 10.4,     "unit": "g/cm³", "what": "UO₂ density"},
+ "rho_water":  {"value": 0.71,     "unit": "g/cm³", "what": "water density (hot, pressurised)"},
+ "T_fuel":     {"value": 900.0,    "unit": "K",     "what": "fuel temperature"},
+ "T_water":    {"value": 580.0,    "unit": "K",     "what": "water temperature"}
+}

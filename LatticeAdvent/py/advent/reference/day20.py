@@ -1,0 +1,89 @@
+"""Day 20 reference: closing the cell and iterating on the fission source.
+
+Day 19's P_ij are first-flight probabilities of an isolated cylinder: a
+neutron that reaches the surface is lost. In the lattice it enters a
+neighbour, and an identical neighbour sends one back. The white boundary
+returns every escaping neutron isotropically and uniformly over the surface.
+By reciprocity an entering neutron collides in i with
+
+    P_si = 4 V_i Sigma_i P_i,esc / S,     P_ss = 1 - sum_i P_si,
+
+and the returns repeat until a collision:
+
+    P^w_ij = P_ij + P_i,esc P_sj / (1 - P_ss).
+
+With P^w per group the balance of collisions,
+
+    Sigma_i V_i phi_i,g = sum_j V_j P^w_ji,g Q_j,g,
+    Q_j,g = sum_h S_j(h -> g) phi_j,h + chi_g sum_h nuSigma_f,j,h phi_j,h / k,
+
+is linear in the fluxes: phi = M phi + F phi / k. The scattering part is
+solved directly, (I - M) y = F x, and the fission source is power-iterated.
+"""
+
+import math
+
+import numpy as np
+
+
+def white_boundary(P, P_esc, volumes, sigma, radius):
+    """P^w of a cylinder of the given radius closed by a white surface."""
+    S = 2.0 * math.pi * radius
+    ps = 4.0 * np.asarray(volumes, float) * np.asarray(sigma, float) \
+        * np.asarray(P_esc, float) / S
+    return np.asarray(P, float) + np.outer(P_esc, ps) / ps.sum()
+
+
+def cell_operators(regions, tracks, chi, collision_probabilities):
+    """Scattering and fission operators of the closed cell.
+
+    Unknowns are phi[i, g] flattened as i * G + g. Row (i, g) of M holds
+    the flux in (i, g) per unit flux in (j, h) through scattering h -> g in
+    j: V_j P^w_ji,g / (Sigma_i,g V_i) S_j(h -> g); F likewise with
+    chi_g nuSigma_f,j,h.
+
+    Returns:
+        (M, F) as (n G, n G) arrays.
+    """
+    V = np.asarray(tracks["volumes"], dtype=float)
+    n, G = len(regions), len(chi)
+    T = np.array([np.asarray(r["total"], float) for r in regions])
+    S = [np.asarray(r["scatter"], float) for r in regions]
+    nf = np.array([np.asarray(r["nu_fission"], float) for r in regions])
+    chi = np.asarray(chi, dtype=float)
+    M = np.zeros((n, G, n, G))
+    F = np.zeros((n, G, n, G))
+    R = tracks["radii"][-1]
+    for g in range(G):
+        P, E = collision_probabilities(tracks, T[:, g])
+        PW = white_boundary(P, E, V, T[:, g], R)
+        C = V[:, None] * PW / (T[:, g] * V)[None, :]     # C[j, i]
+        for j in range(n):
+            M[:, g, j, :] += C[j][:, None] * S[j][:, g][None, :]
+            F[:, g, j, :] += C[j][:, None] * chi[g] * nf[j][None, :]
+    return M.reshape(n * G, n * G), F.reshape(n * G, n * G)
+
+
+def power_iteration(M, F, w, tol=1e-9, max_it=500):
+    """Fundamental mode of phi = M phi + F phi / k.
+
+    A = (I - M)^-1 F once; then x <- A x / k with k = w.(A x) / w.x, w
+    the production weights (V_i nuSigma_f,i,g flattened), from x = 1 until
+    k changes by less than tol.
+
+    Returns:
+        (k, x, history) with history the k of every iteration.
+    """
+    A = np.linalg.solve(np.eye(len(M)) - np.asarray(M), np.asarray(F))
+    w = np.asarray(w, dtype=float)
+    x, k, hist = np.ones(len(M)), 1.0, []
+    for _ in range(max_it):
+        y = A @ x
+        k_new = float(w @ y / (w @ x))
+        hist.append(k_new)
+        x = y / k_new
+        if abs(k_new - k) < tol:
+            k = k_new
+            break
+        k = k_new
+    return k, x, hist
