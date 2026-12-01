@@ -88,7 +88,7 @@ In an infinite lattice every pin has the same surroundings. So one cell with a r
 
 ## Collision probability in a rod
 
-For a convex body, the mean chord length is l̄ = 4V/S, which is 2r for a long cylinder. Wigner's rational approximation is P = Σl̄/(1 + Σl̄). It is correct in both limits: P ≈ Σl̄ in a thin rod, and P → 1 in a thick one. In between, the error can reach about 20 %. Day 14 compares it with the exact result for a cylinder.
+For a convex body, the mean chord length is ℓ̄ = 4V/S, which is 2r for a long cylinder. Wigner's rational approximation is P = Σℓ̄/(1 + Σℓ̄). It is correct in both limits: P ≈ Σℓ̄ in a thin rod, and P → 1 in a thick one. In between, the error can reach about 20 %. Day 14 compares it with the exact result for a cylinder.
 
 ## Resonance escape
 

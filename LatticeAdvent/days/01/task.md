@@ -101,7 +101,7 @@ About 70 % of the fission neutrons are born above 1 MeV, roughly the fission thr
 
 We estimate ε with one fast group, and only inside the fuel. A neutron born in the pin collides in the pin with the probability
 
-$$P = \frac{\Sigma_t\bar l}{1+\Sigma_t\bar l},\qquad \bar l = 2r_\text{fuel}.$$
+$$P = \frac{\Sigma_t\bar\ell}{1+\Sigma_t\bar\ell},\qquad \bar\ell = 2r_\text{fuel}.$$
 
 This is Wigner's rational approximation (see the Theory). When the neutron collides, one of three things happens:
 

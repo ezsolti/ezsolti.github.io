@@ -78,7 +78,7 @@ Five documents cover most of it:
 ## Day 14 · Escape probability
 
 - [[Szatmáry]](https://oktatok.reak.bme.hu/kdp/wp-content/uploads/sites/19/2019/09/Bevrf.pdf), §4.4, "Rezonanciaabszorpció fűtőelemrácsokban", p. 171: the rod's resonance integral with Wigner's rational approximation and the mean chord.
-- I. Carlvik, B. Pershagen, *The Dancoff correction in various geometries*, AE-16, AB Atomenergi, Stockholm, 1959. §2 (p. 5), eqs. (4)–(5): the Bickley functions $\mathrm{Ki}_n$ and their recurrences. §3.1.1, "Circular hole" (p. 8), eqs. (12)–(13): $1 - C = 2a\,P_0(a)$ with $C = \frac{4}{\pi}\int_0^{\pi/2}\mathrm{Ki}_3(2a\cos\beta)\cos\beta\,d\beta$, which is our $P = (1-T)/(\Sigma\bar l)$ with $a = \Sigma r$; Appendix 1 (p. 17) does the integral in closed form.
+- I. Carlvik, B. Pershagen, *The Dancoff correction in various geometries*, AE-16, AB Atomenergi, Stockholm, 1959. §2 (p. 5), eqs. (4)–(5): the Bickley functions $\mathrm{Ki}_n$ and their recurrences. §3.1.1, "Circular hole" (p. 8), eqs. (12)–(13): $1 - C = 2a\,P_0(a)$ with $C = \frac{4}{\pi}\int_0^{\pi/2}\mathrm{Ki}_3(2a\cos\beta)\cos\beta\,d\beta$, which is our $P = (1-T)/(\Sigma\bar\ell)$ with $a = \Sigma r$; Appendix 1 (p. 17) does the integral in closed form.
 
 ## Day 15 · Carlvik two-term
 
