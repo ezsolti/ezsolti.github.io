@@ -69,7 +69,7 @@ The macroscopic cross section Σ is the probability per cm of path that a neutro
 
 $$\Sigma = \sum_i N_i\,\sigma_i.$$
 
-Two quantities are not stored in the data, so you build them from the stored cross sections: the absorption cross section, which is capture plus fission, and ν times the fission cross section, νσ\_f.
+Two quantities are not stored in the data, so you build them from the stored cross sections: the absorption cross section `"absorption"`, which is capture plus fission, and `"nu_fission"`, which is ν times the fission cross section, νσ\_f.
 
 ```python
 def macroscopic(composition, data, reaction, group="thermal"):

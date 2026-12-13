@@ -65,6 +65,8 @@ from advent.helpers import cylinder_escape
 # output under the check list.
 x = np.geomspace(0.01, 100.0, 81)                 # Sigma_t lbar, with lbar = 1
 exact = cylinder_escape(x, 0.5)
+plot(x, {"Bell factor a": bell_factor(x, exact)}, logx=True,         # Step 1
+     title="Bell factor of the exact cylinder")
 if rational_escape(1.0, 1.0, [1.0], [1.0]) is not None:
     plot(x, {"Wigner": rational_escape(x, 1.0, [1.0], [1.0]) / exact - 1,
              "Carlvik": rational_escape(x, 1.0, [2.0, 3.0], [2.0, -1.0]) / exact - 1},

@@ -3,19 +3,29 @@ import numpy as np
 from advent.helpers import cylinder_escape, lattice_dancoff
 from advent.reference.day12 import sigma_p
 
-
-def moderator_sigma(N, data):
-    """sum over the nuclides of N_m * 4 pi a_m^2 (1/cm)."""
-    pass
+moderator_sigma = lambda N, data: sum(n * sigma_p(data["nuclides"][m]) for m, n in N.items())   # Step 1
+lattice_escape = lambda p, x, C: np.asarray(p) * (1 - C) / (1 - C * (1 - np.asarray(x) * np.asarray(p)))   # Step 3
 
 
 def sauer_dancoff(r, pitch, sigma_m, lattice="square"):
-    """Sauer: exp(-tau x) / (1 + (1 - tau) x), x = sigma_m * 4 V_m / S."""
-    pass
+    """Sauer's approximation of the Dancoff correction.
 
+    Parameters
+    ----------
+    r : float
+        Radius of the rod in cm.
+    pitch : float
+        Pitch of the lattice in cm.
+    sigma_m : float
+        Macroscopic cross section of the moderator in 1/cm.
+    lattice : str, optional
+        "square" (default) or "hex".
 
-def lattice_escape(p, x, C):
-    """p (1 - C) / (1 - C (1 - x p)); p and x may be arrays."""
+    Returns
+    -------
+    float
+        The Dancoff correction C.
+    """
     pass
 
 

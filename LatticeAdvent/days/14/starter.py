@@ -3,26 +3,60 @@ import numpy as np
 from advent.helpers import cylinder_escape, slowing_down_exact
 from advent.pointwise import pointwise
 
-
-def mean_chord(volume, surface):
-    """Mean chord length 4V/S of a convex body (cm)."""
-    pass
-
-
-def wigner_escape(sigma_t, lbar):
-    """Wigner's rational escape probability 1/(1 + sigma_t lbar); sigma_t in 1/cm, may be an array."""
-    pass
+mean_chord = lambda volume, surface: 4 * volume / surface   # Step 1
+wigner_escape = lambda sigma_t, lbar: 1 / (1 + np.asarray(sigma_t) * lbar)   # Step 2
 
 
 def rod_flux(energy, xs, N_r, sigma_b, lam, sigma_p, escape):
-    """IR flux in the rod: ((1 - P)(lam sigma_p + sigma_b) + P s) / (s E), s = sigma_a + lam sigma_s + sigma_b,
-    P = escape(N_r * s)."""
+    """IR flux in a fuel rod in an infinite moderator with a 1/E flux.
+
+    Parameters
+    ----------
+    energy : numpy.ndarray
+        Energies in eV.
+    xs : dict
+        Pointwise cross sections of U-238 in b, on energy:
+        "capture", "fission" and "total".
+    N_r : float
+        Number density of U-238 in the fuel in 1/(b cm).
+    sigma_b : float
+        Background of the other fuel nuclides per U-238 atom in b.
+    lam : float
+        lambda of U-238 (Day 12).
+    sigma_p : float
+        Potential scattering of U-238 in b.
+    escape : callable
+        Escape probability as a function of the macroscopic total
+        cross section in 1/cm, e.g. lambda S: wigner_escape(S, lbar).
+
+    Returns
+    -------
+    numpy.ndarray
+        phi(E) per unit energy, one value per energy.
+    """
     pass
 
 
 def resonance_integral(energy, capture, phi, e_low, e_high):
-    """Trapezoidal integral of capture * phi dE over the points of energy in [e_low, e_high] (b)."""
-    pass
+    """Integral of capture * phi dE from e_low to e_high (given).
+
+    Parameters
+    ----------
+    energy : numpy.ndarray
+        Ascending energy grid in eV.
+    capture, phi : numpy.ndarray
+        Capture cross section in b and flux, on energy.
+    e_low, e_high : float
+        Limits of the integral in eV.
+
+    Returns
+    -------
+    float
+        The integral in b.
+    """
+    m = (energy >= e_low) & (energy <= e_high)
+    f = capture[m] * phi[m]
+    return float(np.sum(0.5 * (f[1:] + f[:-1]) * np.diff(energy[m])))
 
 
 # ---- Try it ------------------------------------------------------------

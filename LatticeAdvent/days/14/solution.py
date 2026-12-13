@@ -1,7 +1,7 @@
 """Day 14 reference: escape from the fuel rod.
 
 So far the pin was smeared into one mixture, and the rod entered only as
-Day 5's "escape term" 1/(N lbar) added to sigma0. Today that term gets its
+the 1/(N lbar) term that Day 2 added to sigma0. Today that term gets its
 origin. A neutron that collides in the fuel at energy E was either sent
 there by a collision in the fuel itself, or arrived from the moderator.
 With P(E) the probability that a neutron born in the fuel escapes without
