@@ -11,7 +11,8 @@ from ..reference import day01, day14 as r14, day16 as ref
 from . import close, require, run_all
 from .day14 import T_FUEL, _u8, base_ri, fuel, resolved, window_captures
 
-FUNCS = ["moderator_sigma", "sauer_dancoff", "lattice_escape"]
+FUNCS = ["sauer_dancoff"]
+GIVEN = ["moderator_sigma", "lattice_escape"]
 _CACHE = {}
 
 
@@ -90,7 +91,7 @@ def check_lattice_escape(ns):
 
 def run(ns):
     from . import missing
-    gone = missing(ns, FUNCS)
+    gone = missing(ns, FUNCS + GIVEN)
     if gone:
         return [{"name": "Functions defined", "ok": False,
                  "detail": "missing: " + ", ".join(gone)}]
@@ -183,7 +184,7 @@ def figures(ns):
             """),
         figs.figure(
             "Escape to the moderator: isolated rod and the rod in its lattice",
-            "Σt·l̄ of the rod", "P",
+            "Σt·ℓ̄ of the rod", "P",
             [figs.line(x, p, "isolated rod (exact)"),
              figs.line(x, pl, f"in the lattice, C = {C:.3f}", dash=True)],
             logx=True, logy=True,

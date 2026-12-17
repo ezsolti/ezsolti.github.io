@@ -10,8 +10,8 @@ from ..helpers import annular_tracks, cylinder_escape
 from ..reference import day18 as r18, day19 as ref
 from . import close, require, run_all
 
-FUNCS = ["pair_kernel", "self_kernel", "escape_kernel",
-         "collision_probabilities"]
+FUNCS = ["collision_probabilities"]
+GIVEN = ["pair_kernel", "self_kernel", "escape_kernel"]
 _CACHE = {}
 #: Rings of the k-meter's Wigner-Seitz cell: 3 in the fuel, 3 in the water.
 N_FUEL, N_WATER = 3, 3
@@ -74,7 +74,7 @@ def check_rings(ns):
 
 def run(ns):
     from . import missing
-    gone = missing(ns, FUNCS)
+    gone = missing(ns, FUNCS + GIVEN)
     if gone:
         return [{"name": "Functions defined", "ok": False,
                  "detail": "missing: " + ", ".join(gone)}]

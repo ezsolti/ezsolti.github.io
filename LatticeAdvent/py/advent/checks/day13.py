@@ -283,7 +283,7 @@ def rod_backgrounds():
         from . import day17 as c17
         C = c17.cell_dancoff()
         s0s = c17.shielded(vars(r17), C)[2]
-        _CACHE["rod"] = (list(s0s), list(r17.dancoff_coefficients(C)[1]))
+        _CACHE["rod"] = (list(s0s), list(r17.lattice_terms(C)[1]))
     return _CACHE["rod"]
 
 

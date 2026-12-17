@@ -9,8 +9,9 @@ from ..data import load_evaluation
 from ..reference import day18 as ref
 from . import close, require, run_all
 
-FUNCS = ["evaporation_matrix", "mean_cosine", "thermal_mean_cosine",
-         "region_library", "transport_corrected", "k_homogeneous"]
+FUNCS = ["evaporation_matrix", "transport_corrected", "k_homogeneous"]
+#: Given in the starter (checked for presence; their checks still run).
+GIVEN = ["mean_cosine", "thermal_mean_cosine", "region_library"]
 _CACHE = {}
 
 
@@ -156,7 +157,7 @@ def check_k(ns):
 
 def run(ns):
     from . import missing
-    gone = missing(ns, FUNCS)
+    gone = missing(ns, FUNCS + GIVEN)
     if gone:
         return [{"name": "Functions defined", "ok": False,
                  "detail": "missing: " + ", ".join(gone)}]

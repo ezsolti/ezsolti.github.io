@@ -57,9 +57,10 @@ def library_weight(energy, temperature, watt=None):
 
 
 def mu_bar(nuc, energy, mean_cosine=None):
-    """Mean cosine of scattering in the lab off a nucleus at rest: the
-    evaluation's centre-of-mass table ``mu_cm`` (linear in ln E, constant
-    beyond its last row, isotropic below its first) through ``mean_cosine``
+    """Mean cosine of elastic scattering in the lab off a nucleus at rest:
+    the evaluation's centre-of-mass table ``mu_cm`` (ENDF/B-VIII.0 MF4 a_1;
+    linear in ln E, constant beyond its last row, isotropic below its
+    first) through ``mean_cosine``
     (Day 18's eq. 42.14; None: the reference). Without a table: 2/(3A)."""
     from .reference.day18 import mean_cosine as ref_mc
     mean_cosine = mean_cosine or ref_mc
@@ -74,9 +75,16 @@ def mu_bar(nuc, energy, mean_cosine=None):
     return np.asarray(mean_cosine(nuc["awr"], mu_c), dtype=float) + 0 * e
 
 
-def _group_mu(nuc, e, w, bounds, mean_cosine=None):
+def _group_mu(nuc, e, w, bounds, xs, mean_cosine=None):
+    """Group mean cosine of all scattering: the elastic mu_bar weighted with
+    the elastic cross section, over elastic plus inelastic (inelastic
+    scattering, evaporation, counts as isotropic)."""
     from .reference.day04 import group_average
-    return group_average(e, mu_bar(nuc, e, mean_cosine), bounds, w)
+    el = np.asarray(xs["elastic"], dtype=float)
+    s = el + np.asarray(xs.get("inelastic", 0.0 * el), dtype=float)
+    num = group_average(e, mu_bar(nuc, e, mean_cosine) * el, bounds, w)
+    den = group_average(e, s, bounds, w)
+    return np.where(den > 0, num / np.where(den > 0, den, 1.0), 0.0)
 
 
 def micro_ours(evaporation=None, mean_cosine=None, thermal_mean_cosine=None):
@@ -126,7 +134,7 @@ def micro_ours(evaporation=None, mean_cosine=None, thermal_mean_cosine=None):
                   if "nu" in nuc else np.zeros(G))
             out[n] = {"capture": g["capture"], "fission": g["fission"],
                       "nu_fission": nf, "scatter": S, "elastic": S_el,
-                      "mu": _group_mu(nuc, e, w, b, mean_cosine)}
+                      "mu": _group_mu(nuc, e, w, b, xs, mean_cosine)}
         return out
 
     fuel = region(cell["T_fuel"], ("U235", "U238", "O16"))
@@ -225,7 +233,7 @@ def _shield_u235(u, data, cell, bounds, hi):
                        ("capture", "fission", "total", "nu_fission"))
     N = day01.number_densities(cell, data)["fuel"]
     sb = r12.background_sigma0(N, "U235", {"U238": LAMBDA_U235}, data)
-    alphas, betas = r17.dancoff_coefficients(c17.cell_dancoff())
+    alphas, betas = r17.lattice_terms(c17.cell_dancoff())
     s0s = [sb + a / (N["U235"] * 2.0 * cell["r_fuel"]) for a in alphas]
     x, _ = r17.equivalence(tab, grid, s0s, betas, LAMBDA_U235, sp)
     # as self-shielding factors on the library's group values: the table's

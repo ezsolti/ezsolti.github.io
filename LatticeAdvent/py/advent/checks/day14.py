@@ -10,7 +10,8 @@ from ..pointwise import pointwise
 from ..reference import day01, day12 as r12, day14 as ref
 from . import close, require, run_all
 
-FUNCS = ["mean_chord", "wigner_escape", "rod_flux", "resonance_integral"]
+FUNCS = ["rod_flux"]
+GIVEN = ["mean_chord", "wigner_escape", "resonance_integral"]
 T_FUEL = 900.0
 _CACHE = {}
 
@@ -119,7 +120,7 @@ def check_ri(ns):
 
 def run(ns):
     from . import missing
-    gone = missing(ns, FUNCS)
+    gone = missing(ns, FUNCS + GIVEN)
     if gone:
         return [{"name": "Functions defined", "ok": False,
                  "detail": "missing: " + ", ".join(gone)}]
@@ -284,16 +285,16 @@ def figures(ns):
     return [
         figs.figure(
             "Escape probability from the fuel rod: exact and Wigner",
-            "Σt·l̄", "P_esc",
+            "Σt·ℓ̄", "P_esc",
             [figs.line(x, p_ex, "exact (cylinder, Ki₃)"),
-             figs.line(x, p_w, "Wigner 1/(1 + Σl̄)", dash=True),
-             figs.line(x, 1 / x, "black limit 1/(Σl̄)", dash=True)],
+             figs.line(x, p_w, "Wigner 1/(1 + Σℓ̄)", dash=True),
+             figs.line(x, 1 / x, "black limit 1/(Σℓ̄)", dash=True)],
             logx=True, logy=True, ylim=[0.01, 1.2],
             about="The provided `cylinder_escape` against your "
                   "`wigner_escape`, as a function of the rod's optical "
-                  "size $\\Sigma_t\\bar l$. Both start at 1 and end on "
-                  "$1/(\\Sigma_t\\bar l)$. In between Wigner is too low, "
-                  "by up to 18 % near $\\Sigma_t\\bar l = 2$: the real rod "
+                  "size $\\Sigma_t\\bar\\ell$. Both start at 1 and end on "
+                  "$1/(\\Sigma_t\\bar\\ell)$. In between Wigner is too low, "
+                  "by up to 18 % near $\\Sigma_t\\bar\\ell = 2$: the real rod "
                   "lets more neutrons out. Our rod spans 0.36 (between "
                   "resonances) to 85 (the 6.67 eV peak).",
             recipe=_SETUP + """
@@ -305,7 +306,7 @@ def figures(ns):
             """.replace("\n                ", "\n    ")),
         figs.figure(
             "Wigner's error: P_Wigner / P_exact − 1",
-            "Σt·l̄", "relative error",
+            "Σt·ℓ̄", "relative error",
             [figs.line(x, p_w / p_ex - 1.0, "Wigner")], logx=True,
             about="The same comparison as a ratio. The error vanishes in "
                   "both limits and is largest for a rod about two mean "

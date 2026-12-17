@@ -10,7 +10,8 @@ from ..reference import day12 as r12, day14 as r14, day15 as ref
 from . import close, require, run_all
 from .day14 import T_FUEL, _u8, base_ri, fuel, resolved, window_captures
 
-FUNCS = ["rational_escape", "bell_factor", "equivalent_flux"]
+FUNCS = ["rational_escape", "equivalent_flux"]
+GIVEN = ["bell_factor"]
 _CACHE = {}
 
 
@@ -69,13 +70,13 @@ def check_equivalent(ns):
 
 def run(ns):
     from . import missing
-    gone = missing(ns, FUNCS)
+    gone = missing(ns, FUNCS + GIVEN)
     if gone:
         return [{"name": "Functions defined", "ok": False,
                  "detail": "missing: " + ", ".join(gone)}]
     return run_all([
-        ("Rational escape probabilities", check_rational),
         ("Bell factor", check_bell),
+        ("Rational escape probabilities", check_rational),
         ("Equivalence: a sum of homogeneous fluxes", check_equivalent),
     ], ns)
 
@@ -141,8 +142,22 @@ def figures(ns):
     du = np.log(w[:-1] / w[1:])
     return [
         figs.figure(
+            "The Bell factor the cylinder would need",
+            "Σt·ℓ̄", "a",
+            [figs.line(x, bell, "cylinder")],
+            logx=True,
+            about="The given `bell_factor` with the exact cylinder: the $a$ that "
+                  "makes $a/(\\Sigma_t\\bar\\ell + a)$ exact. It is 1.5 for a "
+                  "thin rod, 1.37 at $\\Sigma_t\\bar\\ell = 2$ and falls to 1 "
+                  "for a black one. No single number fits all of it, so "
+                  "one term cannot be right everywhere; two terms can "
+                  "bend.",
+            recipe=_SETUP + """
+                plot(x, {"cylinder": bell_factor(x, exact)}, logx=True)
+            """.replace("\n                ", "\n    ")),
+        figs.figure(
             "Rational escape probabilities against the exact cylinder",
-            "Σt·l̄", "P / P_exact − 1",
+            "Σt·ℓ̄", "P / P_exact − 1",
             [figs.line(x, pw / pe - 1, "Wigner, one term"),
              figs.line(x, pc / pe - 1, "Carlvik, two terms")],
             logx=True,
@@ -150,26 +165,10 @@ def figures(ns):
                   "coefficients, divided by the provided exact escape "
                   "probability of a cylinder. Wigner is up to 18 % low; "
                   "Carlvik's two terms stay within 2.2 % up to "
-                  "$\\Sigma_t\\bar l = 2$ and within 3.4 % everywhere.",
+                  "$\\Sigma_t\\bar\\ell = 2$ and within 3.4 % everywhere.",
             recipe=_SETUP + """
                 plot(x, {"Wigner, one term": wigner / exact - 1,
                          "Carlvik, two terms": carlvik / exact - 1}, logx=True)
-            """.replace("\n                ", "\n    ")),
-        figs.figure(
-            "The Bell factor the cylinder would need",
-            "Σt·l̄", "a",
-            [figs.line(x, bell, "cylinder"),
-             figs.line(x, np.full_like(x, 1.16), "Bell's 1.16", dash=True)],
-            logx=True,
-            about="Your `bell_factor` with the exact cylinder: the $a$ that "
-                  "makes $a/(\\Sigma_t\\bar l + a)$ exact. It is 1.5 for a "
-                  "thin rod, 1.37 at $\\Sigma_t\\bar l = 2$ and falls to 1 "
-                  "for a black one. No single number fits all of it, so "
-                  "one term cannot be right everywhere; two terms can "
-                  "bend.",
-            recipe=_SETUP + """
-                plot(x, {"cylinder": bell_factor(x, exact),
-                         "Bell's 1.16": np.full_like(x, 1.16)}, logx=True)
             """.replace("\n                ", "\n    ")),
         figs.figure(
             "U-238 capture in the rod per unit lethargy: Carlvik vs exact",
