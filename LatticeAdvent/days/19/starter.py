@@ -3,26 +3,29 @@ import numpy as np
 from advent.helpers import annular_tracks, ki3_fast, cylinder_escape
 from advent.library import wigner_seitz_radii
 
-
-def pair_kernel(ta, tb, gap):
-    """Ki3(gap) - Ki3(gap + ta) - Ki3(gap + tb) + Ki3(gap + ta + tb)."""
-    pass
-
-
-def self_kernel(t):
-    """t - (Ki3(0) - Ki3(t))."""
-    pass
-
-
-def escape_kernel(t, gap):
-    """Ki3(gap) - Ki3(gap + t)."""
-    pass
+pair_kernel = lambda ta, tb, gap: ki3_fast(gap) - ki3_fast(gap + ta) - ki3_fast(gap + tb) + ki3_fast(gap + ta + tb)   # Step 2
+self_kernel = lambda t: np.asarray(t, dtype=float) - (ki3_fast(0.0) - ki3_fast(t))   # Step 2
+escape_kernel = lambda t, gap: ki3_fast(gap) - ki3_fast(gap + t)   # Step 2
 
 
 def collision_probabilities(tracks, sigma):
-    """(P, P_esc) of an annular cylinder: sum the kernels over the chords of
-    tracks (weights, regions, lengths), symmetrise the pair part, divide each row
-    by V_i Sigma_i."""
+    """First-flight collision probabilities of an annular cell.
+
+    Parameters
+    ----------
+    tracks : dict
+        Chords from annular_tracks: rings crossed, lengths, weights
+        and ring areas.
+    sigma : numpy.ndarray
+        Total cross section of each ring in one energy group, in 1/cm.
+
+    Returns
+    -------
+    P : numpy.ndarray
+        N x N array, P[i, j] = P_ij.
+    P_esc : numpy.ndarray
+        Escape probability of each ring through the outer surface.
+    """
     pass
 
 

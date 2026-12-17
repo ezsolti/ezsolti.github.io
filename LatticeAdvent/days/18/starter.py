@@ -4,43 +4,118 @@ from advent.library import micro_ours, micro_endf, chi_ours
 from advent.library import cell_geometry, library_weight
 from advent.helpers import group_transfer
 
+mean_cosine = lambda A, mu_c: 2 / (3 * A) + np.asarray(mu_c, dtype=float) * (1 - 0.6 / A ** 2)   # Step 2
 
 def evaporation_matrix(energy, sigma_in, weight, bounds, A, a_per_mev=0.1):
-    """M[g, h]: weight-averaged sigma_in(E) times the share of the evaporation
-    spectrum E'/theta^2 exp(-E'/theta), theta = sqrt(E / a), a = A a_per_mev per MeV,
-    that lands in group h (renormalised on 0 <= E' <= E)."""
+    """Group matrix of inelastic scattering with an evaporation spectrum.
+
+    Parameters
+    ----------
+    energy : numpy.ndarray
+        Ascending energy grid in eV that contains every group boundary.
+    sigma_in : numpy.ndarray
+        Inelastic cross section in b, on energy.
+    weight : numpy.ndarray
+        The weight w(E), on energy.
+    bounds : numpy.ndarray
+        The G+1 group boundaries in eV, descending.
+    A : float
+        Mass of the nucleus divided by the neutron mass.
+    a_per_mev : float, optional
+        Level density parameter per unit of A, in 1/MeV. Default 0.1.
+
+    Returns
+    -------
+    numpy.ndarray
+        G x G array in b, row = from, column = to.
+    """
     pass
-
-
-def mean_cosine(A, mu_c):
-    """Lab mean cosine for a linear centre-of-mass distribution with mean mu_c
-    (Szatmary eq. 42.14): 2/(3A) + mu_c (1 - 3/(5A^2)); mu_c may be an array."""
-    pass
-
 
 def thermal_mean_cosine(kernel, kernel_p1, bounds, weight):
-    """Group mean cosines sum_h sigma1(g->h) / sum_h sigma0(g->h), both matrices
-    from group_transfer(kernel, bounds, weight, also=kernel_p1)."""
-    pass
+    """Group mean cosines in the thermal range from a kernel (given).
 
+    Parameters
+    ----------
+    kernel, kernel_p1 : callable
+        sigma(E -> E') and its first Legendre moment, in b/eV.
+    bounds : numpy.ndarray
+        Thermal group boundaries in eV, descending.
+    weight : callable
+        The weight w(E) inside each group.
+
+    Returns
+    -------
+    numpy.ndarray
+        The mean cosine of each group.
+    """
+    s0, s1 = group_transfer(kernel, bounds, weight, also=kernel_p1)
+    return s1.sum(axis=1) / s0.sum(axis=1)
 
 def region_library(N, micro):
-    """{absorption, nu_fission, scatter, total, dtr} of one region (1/cm):
-    sums of N_m times the micro data; total = absorption + row sums of scatter;
-    dtr = sum N_m mu_m sigma_s,m (sigma_s the row sum)."""
-    pass
+    """Macroscopic group data of one region (given).
 
+    Parameters
+    ----------
+    N : dict
+        Number densities of the region, {nuclide: 1/(b cm)}.
+    micro : dict
+        Micro data per nuclide, {nuclide: {"capture", "fission",
+        "nu_fission", "scatter", "mu"}}.
+
+    Returns
+    -------
+    dict
+        {"absorption", "nu_fission", "scatter", "total", "dtr"}
+        in 1/cm; "scatter" is the G x G matrix.
+    """
+    out = {"absorption": 0.0, "nu_fission": 0.0, "scatter": 0.0, "dtr": 0.0}
+    for nuclide, n in N.items():
+        m = micro[nuclide]
+        S = np.asarray(m["scatter"], dtype=float)
+        out["absorption"] = out["absorption"] + n * (np.asarray(m["capture"])
+                                                     + np.asarray(m["fission"]))
+        out["nu_fission"] = out["nu_fission"] + n * np.asarray(m["nu_fission"])
+        out["scatter"] = out["scatter"] + n * S
+        out["dtr"] = out["dtr"] + n * np.asarray(m["mu"]) * S.sum(axis=1)
+    out["total"] = out["absorption"] + out["scatter"].sum(axis=1)
+    return out
 
 def transport_corrected(lib):
-    """A copy of lib with dtr taken off the total and off the diagonal of scatter."""
-    pass
+    """Group data with the transport correction.
 
+    Parameters
+    ----------
+    lib : dict
+        Group data of a region, from region_library.
+
+    Returns
+    -------
+    dict
+        A copy with "total" replaced by Sigma_tr and the diagonal of
+        "scatter" reduced by dtr.
+    """
+    pass
 
 def k_homogeneous(regions, volumes, chi):
-    """Smear the regions by volume, solve (diag(Sigma_t) - S^T) phi = chi,
-    return (k = nu Sigma_f . phi, phi)."""
-    pass
+    """k-infinity of the regions smeared into one mixture.
 
+    Parameters
+    ----------
+    regions : dict
+        {region: group data from region_library}.
+    volumes : dict
+        {region: volume (area) in cm2}.
+    chi : numpy.ndarray
+        Fission spectrum per group.
+
+    Returns
+    -------
+    k : float
+        k-infinity.
+    phi : numpy.ndarray
+        Group fluxes for one fission neutron.
+    """
+    pass
 
 # ---- Try it ------------------------------------------------------------
 # This part runs on every Run, before the checks, so you can inspect values
