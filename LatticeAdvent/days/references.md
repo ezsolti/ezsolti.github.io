@@ -109,11 +109,11 @@ Five documents cover most of it:
 
 - [[AE-279]](https://inis.iaea.org/records/bs22q-h0815) I. Carlvik, *Calculations of neutron flux distributions by means of integral transport methods*, AE-279, AB Atomenergi, Stockholm, 1967. §3, "Methods for calculating collision probabilities and transport kernels" (p. 10); §6, "Annular geometry" (p. 20): flat-source collision probabilities of annuli from chords and Bickley functions, as today; §7, "Boundary conditions in annular geometry" (p. 23): the white boundary the k-meter uses; §8, "Anisotropic scattering in annular geometry" (p. 26): transport-corrected cross sections are adequate for practical cell calculations.
 
-## Day 20 · Closing the cell
+## Day 20 · The boundary of the cell
 
 - [[AE-279]](https://inis.iaea.org/records/bs22q-h0815), §7, "Boundary conditions in annular geometry" (p. 23): the white boundary of an annular cell, with the probabilities of an entering neutron from reciprocity, $P_{s,i} = 4V_i\Sigma_iP_{i,\text{esc}}/S$, and the closure $P^w = P + P_\text{esc}P_s/(1 - P_{ss})$, as today.
 
-## Day 21 · What the cell says
+## Day 21 · Homogenise and collapse
 
 - [[Smith 2017]](https://www.sciencedirect.com/science/article/pii/S0149197017301609) K. Smith, *Nodal diffusion methods and lattice physics data in LWR analyses: understanding numerous subtle details*, Progress in Nuclear Energy (2017): what a core simulator needs from the lattice code (flux-volume homogenised cross sections, two-group constants, diffusion coefficients and their definitions, discontinuity factors), and where the choices matter.
 
@@ -121,6 +121,7 @@ Five documents cover most of it:
 
 - [[Risø NSE 119]](https://www.osti.gov/biblio/46150) *Investigation of interface-current solution techniques for coupled heterogeneous cells*, Nucl. Sci. Eng. 119(3), Risø National Laboratory: collision probabilities inside the cells, isotropic (DP0) interface currents between them, solved by iteration, as today.
 - [[CEA-CONF-7862]](https://inis.iaea.org/records/2ab89-jpt05) *A transport multicell method for two dimensional lattices of hexagonal cells*, CEA, 1985: the same multicell idea with double-P1 (DP1) currents on the cell boundaries, the next order up from today's.
+- [[Marleau and Hébert 1992]](https://www.ans.org/pubs/journals/nse/article-23939/) G. Marleau and A. Hébert, *Analysis of cluster geometries using the DP1 approximation of the J± technique*, Nucl. Sci. Eng. 111(3), 257–270 (1992): the names DP0 and DP1 (double P0, double P1); extends today's DP0 interface currents to linearly anisotropic DP1.
 
 ## Day 23 · Leakage
 
