@@ -34,14 +34,14 @@ def p1_matrix(region):
     return mu[:, None] * S
 
 
-def b1_cell(track):
+def b1_cell(dataset):
     """(total, S0, S1, nu_fission, chi) of the homogenised cell, weighted
     with Day 20's ring fluxes. The data are not transport corrected: the
     B1 equations carry the anisotropy in S1 themselves."""
-    if track not in _CACHE:
+    if dataset not in _CACHE:
         from .day21 import cell
-        _, V, phi, chi, _ = cell(track)
-        micro = L.micro_ours() if track == "ours" else L.micro_endf()
+        _, V, phi, chi, _ = cell(dataset)
+        micro = L.micro_ours() if dataset == "ours" else L.micro_endf()
         N, _ = L.cell_geometry()
         F = r18.region_library(N["fuel"], micro["fuel"])
         W = r18.region_library(N["water"], micro["water"])
@@ -49,9 +49,9 @@ def b1_cell(track):
         h0 = r21.homogenize(raw, V, phi)
         h1 = r21.homogenize([dict(r, scatter=p1_matrix(r)) for r in raw],
                             V, phi)
-        _CACHE[track] = (h0["total"], h0["scatter"], h1["scatter"],
+        _CACHE[dataset] = (h0["total"], h0["scatter"], h1["scatter"],
                          h0["nu_fission"], np.asarray(chi, float))
-    return _CACHE[track]
+    return _CACHE[dataset]
 
 
 def _toy():

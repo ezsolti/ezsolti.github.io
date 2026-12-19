@@ -11,7 +11,8 @@ from ..reference import day19 as r19, day22 as ref
 from . import close, require, run_all
 from .day19 import N_FUEL, N_WATER, regions
 
-FUNCS = ["cell_response", "incoming", "group_solve"]
+FUNCS = ["incoming", "group_solve"]
+GIVEN = ["cell_response"]
 NX = NY = 3
 HOLE = 4                     # the centre cell of the 3 x 3 cluster
 _CACHE = {}
@@ -143,7 +144,7 @@ def check_equal_pins(ns):
 
 def run(ns):
     from . import missing
-    gone = missing(ns, FUNCS)
+    gone = missing(ns, FUNCS + GIVEN)
     if gone:
         return [{"name": "Functions defined", "ok": False,
                  "detail": "missing: " + ", ".join(gone)}]

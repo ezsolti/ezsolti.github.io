@@ -10,6 +10,7 @@ from . import close, require, run_all
 from .day19 import N_FUEL, N_WATER, regions
 
 FUNCS = ["white_boundary", "cell_operators", "power_iteration"]
+GIVEN = ["surface_collisions"]
 _CACHE = {}
 
 
@@ -102,7 +103,7 @@ def check_iteration(ns):
 
 def run(ns):
     from . import missing
-    gone = missing(ns, FUNCS)
+    gone = missing(ns, FUNCS + GIVEN)
     if gone:
         return [{"name": "Functions defined", "ok": False,
                  "detail": "missing: " + ", ".join(gone)}]

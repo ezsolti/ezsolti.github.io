@@ -10,23 +10,23 @@ from ..reference import day20 as r20, day21 as ref
 from . import close, require, run_all
 from .day19 import N_FUEL, N_WATER, regions
 
-FUNCS = ["rate_factors", "disadvantage_factor", "homogenize", "collapse",
-         "two_group_k"]
+FUNCS = ["rate_factors", "disadvantage_factor", "homogenize"]
+GIVEN = ["thermal", "collapse", "two_group_k"]
 FUEL = [True] * N_FUEL + [False] * N_WATER
 _CACHE = {}
 
 
-def cell(track):
+def cell(dataset):
     """(regions, volumes, phi, chi, k) of the converged cell (reference
     Days 19-20)."""
-    if track not in _CACHE:
+    if dataset not in _CACHE:
         from .day20 import solve
-        k, _, phi, _ = solve(vars(r20), track)
-        micro = L.micro_ours() if track == "ours" else L.micro_endf()
-        chi = L.chi_ours() if track == "ours" else micro["chi"]
+        k, _, phi, _ = solve(vars(r20), dataset)
+        micro = L.micro_ours() if dataset == "ours" else L.micro_endf()
+        chi = L.chi_ours() if dataset == "ours" else micro["chi"]
         from .day20 import _tracks
-        _CACHE[track] = (regions(micro), _tracks()["volumes"], phi, chi, k)
-    return _CACHE[track]
+        _CACHE[dataset] = (regions(micro), _tracks()["volumes"], phi, chi, k)
+    return _CACHE[dataset]
 
 
 def _bounds():
@@ -105,7 +105,7 @@ def check_collapse(ns):
 
 def run(ns):
     from . import missing
-    gone = missing(ns, FUNCS)
+    gone = missing(ns, FUNCS + GIVEN)
     if gone:
         return [{"name": "Functions defined", "ok": False,
                  "detail": "missing: " + ", ".join(gone)}]
