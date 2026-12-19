@@ -10,6 +10,12 @@ the cell, so homogenised and collapsed data give back the same k-inf.
 import numpy as np
 
 
+def thermal(bounds, cut=0.625):
+    """True for the thermal groups: upper bound at most cut (eV); the factor
+    1.0001 allows for rounding in the stored bounds."""
+    return np.asarray(bounds, dtype=float)[:-1] <= cut * 1.0001
+
+
 def rate_factors(regions, volumes, phi, bounds, fuel, cut=0.625):
     """Four factors from reaction rates with a thermal cut (eV):
     eps = nuF / nuF_th, p = A_th / A, f = A_th,fuel / A_th,

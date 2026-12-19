@@ -92,6 +92,7 @@ def group_solve(cells, q, nx, ny):
 
 from advent.helpers import annular_tracks
 from advent.reference.day19 import collision_probabilities
+from advent.library import cluster_eigenvalue
 
 
 # ---- Try it ------------------------------------------------------------

@@ -2,28 +2,51 @@ import math
 import numpy as np
 from advent.helpers import annular_tracks
 from advent.reference.day19 import collision_probabilities
+from advent.library import cluster_eigenvalue
 
 
-def cell_response(P, P_esc, volumes, sigma, radius):
-    """{"P": P, "esc": P_esc, "P_s": 4 V Sigma P_esc / S, "P_ss": 1 - sum P_s}
-    of one cell in one group, S = 2 pi radius."""
-    pass
+def cell_response(P, P_esc, volumes, sigma, radius):   # Step 1
+    P_s = 4 * np.asarray(volumes) * np.asarray(sigma) * np.asarray(P_esc) / (2 * math.pi * radius)
+    return {"P": np.asarray(P), "esc": np.asarray(P_esc), "P_s": P_s, "P_ss": 1 - P_s.sum()}
 
 
 def incoming(out):
-    """Neutrons entering each cell of a (ny, nx) cluster: a quarter of the
-    outgoing neutrons of each face neighbour; at the cluster's edge the
-    cell's own quarter comes back."""
+    """Neutrons that enter each cell of a cluster, by DP0.
+
+    Parameters
+    ----------
+    out : numpy.ndarray
+        (ny, nx) array, the outgoing neutrons of each cell.
+
+    Returns
+    -------
+    numpy.ndarray
+        (ny, nx) array, the incoming neutrons of each cell.
+    """
     pass
 
 
 def group_solve(cells, q, nx, ny):
-    """One group of the cluster: solve for every cell's ring fluxes phi and
-    outgoing neutrons out, with
-        Sigma_i V_i phi_i = sum_j V_j (q_j + s_j phi_j) P_ji + in P_s,i
-        out = sum_j V_j (q_j + s_j phi_j) esc_j + in P_ss,  in = incoming(out).
-    cells: dicts with V, sigma, self (s) and resp; q: sources per ring.
-    Return (list of phi per cell, out as (ny, nx))."""
+    """Ring fluxes and outgoing currents of the cluster in one group.
+
+    Parameters
+    ----------
+    cells : list of dict
+        One dict per cell, row by row, with "V" (ring areas in cm^2),
+        "sigma" (total, 1/cm), "self" (within-group scattering, 1/cm)
+        and "resp" (from cell_response), one value per ring.
+    q : list of numpy.ndarray
+        The other sources of each ring of each cell.
+    nx, ny : int
+        Size of the cluster.
+
+    Returns
+    -------
+    phi : list of numpy.ndarray
+        Ring fluxes of each cell.
+    out : numpy.ndarray
+        (ny, nx) array, the outgoing neutrons of each cell.
+    """
     pass
 
 

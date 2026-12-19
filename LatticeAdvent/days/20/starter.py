@@ -5,23 +5,80 @@ from advent.library import wigner_seitz_radii, micro_ours
 from advent.reference.day19 import collision_probabilities
 from advent.checks.day19 import regions
 
+surface_collisions = lambda volumes, sigma, P_esc, radius: 4 * np.asarray(volumes) * np.asarray(sigma) * np.asarray(P_esc) / (2 * math.pi * radius)   # Step 1
+
 
 def white_boundary(P, P_esc, volumes, sigma, radius):
-    """P^w = P + outer(P_esc, P_s) / sum(P_s), with P_s,i = 4 V_i Sigma_i
-    P_i,esc / S the collisions of an entering neutron and S = 2 pi radius."""
+    """Collision probabilities of a cell closed by a white surface.
+
+    Parameters
+    ----------
+    P : numpy.ndarray
+        N x N first-flight collision probabilities from Day 19.
+    P_esc : numpy.ndarray
+        Escape probability of each ring.
+    volumes : numpy.ndarray
+        Ring areas V_i in cm^2.
+    sigma : numpy.ndarray
+        Total cross section of each ring in 1/cm.
+    radius : float
+        Outer radius of the cell in cm.
+
+    Returns
+    -------
+    numpy.ndarray
+        N x N array, P^w[i, j].
+    """
     pass
 
 
 def cell_operators(regions, tracks, chi, collision_probabilities):
-    """(M, F), each (n G, n G) with index i * G + g: the flux in (i, g) per
-    unit flux in (j, h) through scattering h -> g in region j (M) and
-    through fission in j born in g (F), via V_j P^w_ji,g / (Sigma_i,g V_i)."""
+    """Scattering and fission operators of the closed cell.
+
+    Parameters
+    ----------
+    regions : list of dict
+        Group data of each ring, as from Day 18's region_library.
+    tracks : dict
+        Chords from annular_tracks, with "volumes" and "radii".
+    chi : numpy.ndarray
+        Fission spectrum, one value per group.
+    collision_probabilities : callable
+        Day 19's function, (tracks, sigma) -> (P, P_esc).
+
+    Returns
+    -------
+    M : numpy.ndarray
+        (N G) x (N G) scattering operator, index i * G + g.
+    F : numpy.ndarray
+        (N G) x (N G) fission operator, same index.
+    """
     pass
 
 
 def power_iteration(M, F, w, tol=1e-9, max_it=500):
-    """A = (I - M)^-1 F once; from x = 1, y = A x, k = w.y / w.x, x = y / k,
-    until k changes by less than tol. Return (k, x, history of k)."""
+    """Fundamental mode of phi = M phi + F phi / k.
+
+    Parameters
+    ----------
+    M, F : numpy.ndarray
+        The operators from cell_operators.
+    w : numpy.ndarray
+        Production weights V_i nuSigma_f,i,g, flattened as i * G + g.
+    tol : float, optional
+        Stop when k changes by less than this.
+    max_it : int, optional
+        Largest number of iterations.
+
+    Returns
+    -------
+    k : float
+        The multiplication factor.
+    phi : numpy.ndarray
+        The flux vector, index i * G + g.
+    history : list of float
+        k after every iteration.
+    """
     pass
 
 

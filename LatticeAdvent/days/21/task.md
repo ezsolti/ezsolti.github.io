@@ -1,110 +1,165 @@
-The cell is solved: Day 20 left the flux φ\_i,g in every ring and group, and everything a lattice code passes on comes from these numbers. Today we read them three ways: as exact four factors, as the thermal flux ratio between water and fuel, and as the group constants a core simulator wants, first per group for the whole cell, then in two groups.
+The neutron transport problem is now completely solved in the unit cell. Day 20 gave the flux φ\_i,g in every ring i and group g. Everything that a lattice code passes on to a core simulator is computed from these fluxes. Today we use them in three ways: for the exact four factors, for the ratio of the thermal fluxes in the water and in the fuel, and for the group constants that a core simulator needs. We first compute the group constants of the whole cell in all 38 groups, and then in two groups.
 
-`cell(track)` returns Day 20's converged solution for either data set: `(regions, volumes, phi, chi, k)`, with `phi[i, g]` for 3 fuel and 3 water rings and one fission neutron per generation.
+The starter code already imports what you need. `cell(dataset)` returns Day 20's converged solution for either data set, `"ours"` or `"endf"`: `(regions, volumes, phi, chi, k)`, with `phi[i, g]` for 3 fuel and 3 water rings. The flux has an arbitrary normalisation. Everything today is a ratio of fluxes or of reaction rates, so the normalisation does not matter. The one-line formulas are given, and so is the collapse of Step 4, which repeats the weighting of Step 3:
+
+```python
+import numpy as np
+from advent.checks.day21 import cell
+
+thermal = lambda bounds, cut=0.625: np.asarray(bounds, dtype=float)[:-1] <= cut * 1.0001   # Steps 1, 2
+two_group_k = lambda c: float(np.asarray(c["nu_fission"]) @ np.linalg.solve(
+    np.diag(c["total"]) - np.asarray(c["scatter"]).T, c["chi"]))   # Step 5
+```
+
+`thermal(bounds)` is True for the thermal groups, whose upper bound is at most 0.625 eV. The factor 1.0001 allows for rounding in the stored bounds.
 
 ### Step 1: Four factors from reaction rates
 
-Since Day 1 the four factors were models. Now they can be counted. With the absorption and production rates A and νF, and "th" for the groups below 0.625 eV, define them as a Monte Carlo tally would:
+Since Day 1, the four factors have come from models. Now they can be computed from reaction rates. Write A for the absorption rate in the whole cell and νF for the production rate. The label "th" means a sum over the thermal groups only, and "fuel" a sum over the fuel rings only. Define the factors from these rates:
 
-$$A = \sum_{i,g} V_i\,\Sigma_{a,i,g}\,\phi_{i,g},\quad \nu F = \sum_{i,g} V_i\,\nu\Sigma_{f,i,g}\,\phi_{i,g},\qquad \varepsilon = \frac{\nu F}{\nu F_\text{th}},\quad p = \frac{A_\text{th}}{A},\quad f = \frac{A_\text{th,fuel}}{A_\text{th}},\quad \eta = \frac{\nu F_\text{th}}{A_\text{th,fuel}}.$$
+$$A = \sum_{i,g} V_i\,\Sigma_{a,i,g}\,\phi_{i,g},\qquad \nu F = \sum_{i,g} V_i\,\nu\Sigma_{f,i,g}\,\phi_{i,g},$$
 
-Their product is νF/A, which is k∞ exactly when nothing leaks. Write `rate_factors(regions, volumes, phi, bounds, fuel, cut)`, `fuel` a boolean per ring.
+$$\varepsilon = \frac{\nu F}{\nu F_\text{th}},\qquad p = \frac{A_\text{th}}{A},\qquad f = \frac{A_\text{th,fuel}}{A_\text{th}},\qquad \eta = \frac{\nu F_\text{th}}{A_\text{th,fuel}}.$$
+
+Their product is νF/A. As on Day 20, no neutron leaks out of the cell, so this product is exactly k∞.
+
+```python
+def rate_factors(regions, volumes, phi, bounds, fuel, cut=0.625):
+    """Four factors of the cell from its reaction rates.
+
+    Parameters
+    ----------
+    regions : list of dict
+        Group data of each ring, with "absorption" and "nu_fission" in 1/cm.
+    volumes : numpy.ndarray
+        Ring areas V_i in cm^2.
+    phi : numpy.ndarray
+        Flux phi[i, g] of each ring and group.
+    bounds : numpy.ndarray
+        Group bounds in eV, from high to low.
+    fuel : sequence of bool
+        True for the fuel rings.
+    cut : float, optional
+        Thermal cut in eV.
+
+    Returns
+    -------
+    dict
+        {"epsilon": ..., "p": ..., "f": ..., "eta": ...}.
+    """
+    pass
+```
 
 ### Step 2: The disadvantage factor
 
-Thermal neutrons are born in the water and absorbed in the fuel, so the fuel sees fewer of them. The **disadvantage factor** is the ratio of the volume-averaged thermal fluxes:
+Most neutrons slow down to thermal energies in the water, and most thermal neutrons are absorbed in the fuel. So the thermal flux in the fuel is lower than in the water. The **disadvantage factor** is the ratio of the volume-averaged thermal fluxes:
 
 $$\zeta = \frac{\bar\phi_\text{th,water}}{\bar\phi_\text{th,fuel}}.$$
 
-Write `disadvantage_factor(phi, volumes, fuel, bounds, cut)`. In the classical f = Σ\_a,FV\_F/(Σ\_a,FV\_F + ζΣ\_a,MV\_M) it is the only thing that separates a heterogeneous cell from a smeared one.
+Here φ\_th of a ring is its flux summed over the thermal groups. The classical formula for the thermal utilisation is f = Σ\_a,F V\_F / (Σ\_a,F V\_F + ζ Σ\_a,M V\_M), with Σ\_a and V the thermal absorption cross section and the volume of the fuel (F) and of the moderator (M). In this formula, ζ is the only difference between the real cell and a homogeneous mixture of the same materials. So ζ plays the same role for the thermal group as the escape cross section Σ\_e played for the resonances on Days 14–16: with it, a formula for a homogeneous mixture gives the result of the real cell. There is one difference. Σ\_e came from the geometry alone and could be computed before the flux was known. Here ζ comes from Day 20's flux, so it describes the cell but does not predict it. Older methods (for example the Amouyal–Benoist–Horowitz, or ABH, method) estimated ζ from the geometry and the cross sections, with collision probabilities in the same spirit as Day 14.
+
+```python
+def disadvantage_factor(phi, volumes, fuel, bounds, cut=0.625):
+    """Thermal flux of the water over that of the fuel.
+
+    Parameters
+    ----------
+    phi : numpy.ndarray
+        Flux phi[i, g] of each ring and group.
+    volumes : numpy.ndarray
+        Ring areas V_i in cm^2.
+    fuel : sequence of bool
+        True for the fuel rings.
+    bounds : numpy.ndarray
+        Group bounds in eV.
+    cut : float, optional
+        Thermal cut in eV.
+
+    Returns
+    -------
+    float
+        The disadvantage factor zeta.
+    """
+    pass
+```
 
 ### Step 3: Homogenise
 
-A core simulator does not see rings. It wants, per group, one set of cross sections for the whole cell that gives the same reaction rates. Weight each region's data with its flux and volume; the scattering matrix with the flux of its source group, whose neutrons scatter:
+A core simulator does not model the rings of a cell. In each group, it needs one set of cross sections for the whole cell, chosen so that they give the same reaction rates as the rings. So weight the data of each ring with its flux and volume. The scattering matrix Σ\_s(g→h) is weighted with the flux of the group g that the neutrons scatter from:
 
 $$\bar\Sigma_{x,g} = \frac{\sum_i V_i\,\phi_{i,g}\,\Sigma_{x,i,g}}{\sum_i V_i\,\phi_{i,g}},\qquad \bar\Sigma_s(g\to h) = \frac{\sum_i V_i\,\phi_{i,g}\,\Sigma_{s,i}(g\to h)}{\sum_i V_i\,\phi_{i,g}},\qquad \bar\phi_g = \frac{\sum_i V_i\phi_{i,g}}{\sum_i V_i}.$$
 
-Write `homogenize(regions, volumes, phi)` for total, absorption, ν-fission, scattering and the transport correction.
+```python
+def homogenize(regions, volumes, phi):
+    """Flux-volume weighted group data of the whole cell.
 
-<div class="figure">
-<svg viewBox="0 0 600 210" width="600" height="210" role="img" aria-label="The heterogeneous cell smeared into one homogeneous region, then collapsed to two groups">
-<defs><marker id="homog-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker><marker id="homog-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker><marker id="homog-mut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
-<circle cx="80" cy="90" r="62" fill="var(--water)" stroke="var(--ink)" stroke-width="1.2"/>
-<circle cx="80" cy="90" r="35.72" fill="var(--fuel)" stroke="var(--ink)" stroke-width="1.2"/>
-<circle cx="80" cy="90" r="20.63" fill="none" stroke="var(--muted)" stroke-width="0.8"/>
-<circle cx="80" cy="90" r="29.17" fill="none" stroke="var(--muted)" stroke-width="0.8"/>
-<circle cx="80" cy="90" r="46.17" fill="none" stroke="var(--muted)" stroke-width="0.8"/>
-<circle cx="80" cy="90" r="54.66" fill="none" stroke="var(--muted)" stroke-width="0.8"/>
-<circle cx="80" cy="90" r="62" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
-<line x1="158" y1="90" x2="222" y2="90" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#homog-ink)"/>
-<text x="190" y="78" text-anchor="middle" class="lbl" font-size="11">flux ×</text>
-<text x="190" y="112" text-anchor="middle" class="lbl" font-size="11">volume</text>
-<rect x="240" y="28" width="124" height="124" fill="var(--mix)" stroke="var(--ink)" stroke-width="1.2"/>
-<line x1="382" y1="90" x2="446" y2="90" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#homog-ink)"/>
-<text x="414" y="78" text-anchor="middle" class="lbl" font-size="11">collapse</text>
-<rect x="464" y="28" width="124" height="124" fill="var(--mix)" stroke="var(--ink)" stroke-width="1.2"/>
-<text x="80" y="178" text-anchor="middle" class="lbl" font-size="12">6 rings (W–S cell)</text>
-<text x="80" y="194" text-anchor="middle" class="lbl" font-size="12">38 groups</text>
-<text x="302" y="178" text-anchor="middle" class="lbl" font-size="12">one region</text>
-<text x="302" y="194" text-anchor="middle" class="lbl" font-size="12">38 groups</text>
-<text x="526" y="178" text-anchor="middle" class="lbl" font-size="12">one region</text>
-<text x="526" y="194" text-anchor="middle" class="lbl" font-size="12">2 groups</text>
-<rect x="252" y="111.12" width="2.2" height="28.88" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="254.6" y="107.05" width="2.2" height="32.95" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="257.2" y="102.35" width="2.2" height="37.65" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="259.8" y="97.28" width="2.2" height="42.72" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="262.4" y="92.2" width="2.2" height="47.8" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="265" y="87.55" width="2.2" height="52.45" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="267.6" y="83.79" width="2.2" height="56.21" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="270.2" y="81.35" width="2.2" height="58.65" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="272.8" y="80.5" width="2.2" height="59.5" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="275.4" y="81.35" width="2.2" height="58.65" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="278" y="83.79" width="2.2" height="56.21" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="280.6" y="87.55" width="2.2" height="52.45" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="283.2" y="92.2" width="2.2" height="47.8" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="285.8" y="97.28" width="2.2" height="42.72" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="288.4" y="102.35" width="2.2" height="37.65" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="291" y="107.05" width="2.2" height="32.95" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="293.6" y="111.12" width="2.2" height="28.88" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="296.2" y="114.46" width="2.2" height="25.54" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="298.8" y="117.04" width="2.2" height="22.96" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="301.4" y="118.95" width="2.2" height="21.05" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="304" y="120.28" width="2.2" height="19.72" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="306.6" y="121.17" width="2.2" height="18.83" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="309.2" y="121.73" width="2.2" height="18.27" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="311.8" y="122.07" width="2.2" height="17.93" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="314.4" y="122.27" width="2.2" height="17.73" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="317" y="122.38" width="2.2" height="17.62" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="319.6" y="122.44" width="2.2" height="17.56" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="322.2" y="122.45" width="2.2" height="17.55" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="324.8" y="122.29" width="2.2" height="17.71" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="327.4" y="121.34" width="2.2" height="18.66" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="330" y="117.63" width="2.2" height="22.37" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="332.6" y="107.57" width="2.2" height="32.43" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="335.2" y="89.28" width="2.2" height="50.72" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="337.8" y="68.81" width="2.2" height="71.19" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="340.4" y="59.5" width="2.2" height="80.5" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="343" y="68.81" width="2.2" height="71.19" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="345.6" y="89.28" width="2.2" height="50.72" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="348.2" y="107.57" width="2.2" height="32.43" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="490" y="87.5" width="32" height="52.5" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-<rect x="530" y="108.5" width="32" height="31.5" fill="var(--muted)" stroke="none" stroke-width="1.2"/>
-</svg>
-<p class="cap">Homogenisation: the rings of fuel and water of the Wigner–Seitz cylinder are smeared into one region, each cross section weighted with its ring's flux and volume, so every reaction rate of the cell is kept. Collapsing the 38 groups to two with the cell's spectrum keeps them again. Both steps give back the same k∞.</p>
-</div>
+    Parameters
+    ----------
+    regions : list of dict
+        Group data of each ring: "total", "absorption", "nu_fission",
+        "dtr" (one value per group) and "scatter" (G x G, from g to h).
+    volumes : numpy.ndarray
+        Ring areas V_i in cm^2.
+    phi : numpy.ndarray
+        Flux phi[i, g] of each ring and group.
+
+    Returns
+    -------
+    dict
+        The same keys for the cell, plus "phi", the cell-averaged flux
+        of each group.
+    """
+    pass
+```
 
 ### Step 4: Collapse to two groups
 
-Light-water core simulators use two groups, fast (above 0.625 eV) and thermal. Collapse with the cell's own spectrum, and take the diffusion coefficient from the transport-corrected total that the regions already carry as `total`:
+Light-water core simulators use two groups: fast (above 0.625 eV) and thermal. The collapse weights Step 3's cell data with the cell's own spectrum φ̄\_g, the same weighting again, now over the groups:
 
 $$\Sigma_{x,G} = \frac{\sum_{g\in G}\bar\Sigma_{x,g}\,\bar\phi_g}{\sum_{g\in G}\bar\phi_g},\quad \Sigma_s(G\to H) = \frac{\sum_{g\in G}\sum_{h\in H}\bar\Sigma_s(g\to h)\,\bar\phi_g}{\sum_{g\in G}\bar\phi_g},\quad \chi_G = \sum_{g\in G}\chi_g,\quad D_G = \frac{1}{3\,\Sigma_{\text{tr},G}}.$$
 
-Write `collapse(cell, bounds, chi, cut)`, returning total, absorption, nu\_fission, scatter (2 × 2), chi, D and phi.
+The regions already carry the transport-corrected total cross section Σ\_tr (Day 18) as "total". So Σ\_tr,G is the collapsed "total", and it gives the group diffusion coefficient D\_G directly. The key "dtr" in `homogenize` is Day 18's transport correction Δ\_tr, and it is averaged like the other cross sections.
+
+```python
+def collapse(cell, bounds, chi, cut=0.625):
+    """Two-group constants (fast, thermal) of a homogenised cell (given).
+
+    Parameters
+    ----------
+    cell : dict
+        The output of homogenize.
+    bounds : numpy.ndarray
+        Group bounds in eV.
+    chi : numpy.ndarray
+        Fission spectrum per group.
+    cut : float, optional
+        Thermal cut in eV.
+
+    Returns
+    -------
+    dict
+        Two values each for "total", "absorption", "nu_fission", "chi",
+        "D" and "phi", and the 2 x 2 "scatter".
+    """
+    th = thermal(bounds, cut)
+    groups = [~th, th]
+    phi = np.asarray(cell["phi"], dtype=float)
+    out = {"phi": np.array([phi[m].sum() for m in groups])}
+    for key in ("total", "absorption", "nu_fission"):
+        x = np.asarray(cell[key], dtype=float)
+        out[key] = np.array([(x[m] * phi[m]).sum() / phi[m].sum() for m in groups])
+    S = np.asarray(cell["scatter"], dtype=float)
+    out["scatter"] = np.array([[(S[np.ix_(a, c)] * phi[a][:, None]).sum() / phi[a].sum()
+                                for c in groups] for a in groups])
+    out["chi"] = np.array([np.asarray(chi)[m].sum() for m in groups])
+    out["D"] = 1.0 / (3.0 * out["total"])
+    return out
+```
 
 ### Step 5: k from two groups
 
-Write `two_group_k(c)`: solve (diag Σ\_t − Σ\_sᵀ)φ = χ and return k = νΣ\_f·φ. With flux-volume weights every reaction rate is kept, so two groups give back the 38-group k∞ exactly.
+Take one fission neutron, born with the spectrum χ, in an infinite medium made of the homogenised cell. Its flux φ in the two groups solves the balance (diag Σ\_t − Σ\_sᵀ)φ = χ: in each group, the collisions equal the fission source plus the neutrons scattered into the group. This one neutron produces k = νΣ\_f·φ neutrons in the next generation, and this is k∞. It is the one-line `two_group_k(c)` in the starter code. Its argument c is the dict of two-group constants that collapse returns. Flux-volume weighting keeps every reaction rate, so the two-group k is exactly the 38-group k∞. Check it.
 
 ### What you should see
 
-Your factors multiply to **k∞ = 1.4041**. Day 24 compares them factor by factor with a Monte Carlo reference. The disadvantage factor is **1.122** (ENDF 1.110). Two-group constants: thermal Σ\_a = 0.100 cm⁻¹, fast-to-thermal removal 0.0197 cm⁻¹, D = 1.10 / 0.30 cm. With the free-atom μ̄ = 2/3 the thermal D would be 0.49 cm. Why does that not change k∞?
+Your four factors multiply to **k∞ = 1.4041**, and the two-group k of Step 5 is the same number. This shows that the homogenisation and the collapse preserved the reaction rates. The disadvantage factor is 1.122. Day 24 compares the factors one by one with a Monte Carlo reference.

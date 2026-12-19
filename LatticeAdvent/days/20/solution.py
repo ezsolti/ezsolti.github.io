@@ -26,11 +26,16 @@ import math
 import numpy as np
 
 
+def surface_collisions(volumes, sigma, P_esc, radius):
+    """P_s,i = 4 V_i Sigma_i P_i,esc / S, S = 2 pi radius: first collisions
+    of a neutron entering through the white surface (reciprocity)."""
+    return 4 * np.asarray(volumes, float) * np.asarray(sigma, float) \
+        * np.asarray(P_esc, float) / (2 * math.pi * radius)
+
+
 def white_boundary(P, P_esc, volumes, sigma, radius):
     """P^w of a cylinder of the given radius closed by a white surface."""
-    S = 2.0 * math.pi * radius
-    ps = 4.0 * np.asarray(volumes, float) * np.asarray(sigma, float) \
-        * np.asarray(P_esc, float) / S
+    ps = surface_collisions(volumes, sigma, P_esc, radius)
     return np.asarray(P, float) + np.outer(P_esc, ps) / ps.sum()
 
 
