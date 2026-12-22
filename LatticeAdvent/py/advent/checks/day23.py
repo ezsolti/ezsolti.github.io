@@ -10,7 +10,8 @@ from ..reference import day18 as r18, day21 as r21, day23 as ref
 from . import close, require, run_all
 from .day19 import N_FUEL, N_WATER
 
-FUNCS = ["b1_alpha", "b1_spectrum", "critical_buckling"]
+FUNCS = ["b1_spectrum", "critical_buckling"]
+GIVEN = ["b1_alpha"]
 #: A bare cylindrical core, radius and height (cm): about a 3-loop PWR.
 CORE_R, CORE_H = 170.0, 366.0
 _CACHE = {}
@@ -135,7 +136,7 @@ def check_buckling(ns):
 
 def run(ns):
     from . import missing
-    gone = missing(ns, FUNCS)
+    gone = missing(ns, FUNCS + GIVEN)
     if gone:
         return [{"name": "Functions defined", "ok": False,
                  "detail": "missing: " + ", ".join(gone)}]
